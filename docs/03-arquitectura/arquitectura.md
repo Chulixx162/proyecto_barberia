@@ -300,6 +300,7 @@ frontend/
 ## 4. Seguridad Multi-Tenant, Eventos y Convenciones del Equipo
 
 ### 4.1 Estrategia de Seguridad Multi-Tenant
+
 1. **`TenantContext` (ThreadLocal / ScopedValue en Java 21):** Poblado en cada request por `JwtAuthenticationFilter` (extrae `userId`, `organizationId`, `role`, `barberId` del JWT verificado). Para rutas públicas `/api/public/**`, un `PublicTenantResolver` resuelve `organization_id` únicamente a partir del `slug` o `branchId` público. Limpieza obligatoria en bloque `finally`.
 2. **Aislamiento en Persistencia:** Ningún endpoint `/api/app/**` acepta `organizationId` desde el body o query param como fuente de autoridad; siempre se sobrepone el `TenantContext.getOrganizationId()`.
 3. **Guards de Suscripción (`SubscriptionGuard`):** Interceptor/Aspecto que bloquea creación de reservas públicas y escrituras operativas si `subscription.status == SUSPENDED` (permitiendo únicamente lectura de facturación y checkout en `/api/app/billing/**`).
@@ -307,11 +308,13 @@ frontend/
 5. **BFF Ligero en Next.js:** El navegador nunca accede al JWT en `localStorage`. El Route Handler `/api/auth/login` recibe el token del backend y lo guarda en cookie `HttpOnly; Secure; SameSite=Lax`, actuando como proxy autenticado hacia Spring Boot.
 
 ### 4.2 Eventos de Dominio Internos
+
 - Se publican dentro de la transacción de dominio mediante `ApplicationEventPublisher`.
 - Los efectos secundarios no transaccionales (envío de email de confirmación `HU-45`, invalidación de caché Redis de slots, registro de métricas) escuchan con `@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)` y `@Async` ejecutado sobre **Virtual Threads**.
 - La auditoría crítica (`HU-08`) **sí** se ejecuta dentro de la misma transacción ACID (`REQUIRED`) para garantizar trazabilidad 100% consistente.
 
 ### 4.3 Normas de Flujo Git/PRs para el Equipo (3 Desarrolladores)
+
 - **Protección de `main`:** Prohibido push directo a `main`. Todo cambio entra vía Pull Request con **Squash & Merge** tras aprobación de al menos 1 par y CI verde (tests + linter + build).
 - **Regla Atómica:** `1 Tarea = 1 Issue = 1 Rama = 1 PR` referenciando `Closes #<issue>`.
 - **Convención de Ramas:** `feat/<modulo>-<tarea>`, `fix/<modulo>-<tarea>`, `docs/<tema>`, `chore/<infra>`.

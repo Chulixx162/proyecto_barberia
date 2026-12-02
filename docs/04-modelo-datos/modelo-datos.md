@@ -64,6 +64,7 @@ erDiagram
 ### 3.1 Bounded Context: `identity`
 
 #### `organizations` (HU-01, HU-02, HU-03, HU-25, HU-26)
+
 | Columna | Tipo | Restricciones | Descripción |
 | :--- | :--- | :--- | :--- |
 | `id` | `UUID` | `PK` | Identificador único del tenant. |
@@ -79,6 +80,7 @@ erDiagram
 | `created_at` / `updated_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT NOW()` | Auditoría temporal UTC. |
 
 #### `branches` (HU-04, HU-17, HU-19)
+
 | Columna | Tipo | Restricciones | Descripción |
 | :--- | :--- | :--- | :--- |
 | `id` | `UUID` | `PK` | Identificador único de la sede. |
@@ -94,14 +96,17 @@ erDiagram
 | `is_active` | `BOOLEAN` | `NOT NULL DEFAULT TRUE` | Estado operativo de la sede. |
 
 #### `users` & `password_reset_tokens` (HU-01, HU-05, HU-07)
+
 - `users`: `id (PK)`, `organization_id (FK NULLABLE solo para SUPERADMIN)`, `email (UNIQUE)`, `password_hash`, `full_name`, `role ('SUPERADMIN'|'OWNER'|'BARBER')`, `is_active`, `created_at`, `updated_at`.
 - `password_reset_tokens`: `id (PK)`, `user_id (FK -> users)`, `token_hash (UNIQUE)`, `expires_at`, `used_at`, `created_at`.
 
 #### `barbers` & `barber_branches` (HU-11, HU-14, HU-16)
+
 - `barbers`: `id (PK)`, `organization_id (FK)`, `user_id (FK UNIQUE -> users)`, `display_name`, `avatar_url`, `default_commission_rate NUMERIC(5,2)`, `home_service_enabled BOOLEAN`, `travel_buffer_before_min SMALLINT`, `travel_buffer_after_min SMALLINT`, `is_active`.
 - `barber_branches`: `barber_id (FK)`, `branch_id (FK)`, `organization_id (FK)`, `is_primary BOOLEAN`, `PK (barber_id, branch_id)`.
 
 #### `audit_logs` (HU-08, HU-53)
+
 - Tabla append-only: `id (PK)`, `organization_id (FK NULLABLE para acciones globales)`, `actor_user_id (FK)`, `entity_type`, `entity_id`, `action`, `previous_state JSONB`, `new_state JSONB`, `ip_address VARCHAR(45)`, `created_at`. Índice `(organization_id, created_at DESC)`.
 
 ---
@@ -109,19 +114,23 @@ erDiagram
 ### 3.2 Bounded Context: `scheduling`
 
 #### `services`, `service_combos` & `service_combo_items` (HU-09, HU-10, HU-16, HU-23)
+
 - `services`: `id (PK)`, `organization_id (FK)`, `name`, `description`, `price NUMERIC(12,2)`, `duration_minutes SMALLINT`, `home_service_allowed BOOLEAN`, `home_service_surcharge NUMERIC(12,2)`, `is_active`.
 - `service_combos`: `id (PK)`, `organization_id (FK)`, `name`, `description`, `combo_price NUMERIC(12,2)`, `total_duration_minutes SMALLINT`, `is_active`.
 - `service_combo_items`: `combo_id (FK)`, `service_id (FK)`, `organization_id (FK)`, `PK (combo_id, service_id)`.
 
 #### `barber_work_schedules` & `barber_time_blocks` (HU-13, HU-14, HU-15)
+
 - `barber_work_schedules`: `id (PK)`, `organization_id (FK)`, `barber_id (FK)`, `branch_id (FK)`, `day_of_week SMALLINT (1..7)`, `start_time TIME`, `end_time TIME`, `allows_home_service BOOLEAN`. Soporta turnos partidos (múltiples filas por día).
 - `barber_time_blocks`: `id (PK)`, `organization_id (FK)`, `barber_id (FK)`, `branch_id (FK NULLABLE)`, `block_type ('LUNCH'|'PERSONAL'|'VACATION')`, `reason`, `start_at TIMESTAMPTZ`, `end_at TIMESTAMPTZ`, `created_by (FK -> users)`.
 
 #### `clients` & `style_passports` (HU-18, HU-26, HU-33, HU-34, HU-48)
+
 - `clients`: `id (PK)`, `organization_id (FK)`, `full_name`, `phone`, `email`, `no_show_count INT DEFAULT 0`, `requires_deposit BOOLEAN DEFAULT FALSE`, `last_visit_at TIMESTAMPTZ`, `UNIQUE (organization_id, phone)`.
 - `style_passports`: `id (PK)`, `organization_id (FK)`, `client_id (FK)`, `barber_id (FK)`, `appointment_id (FK NULLABLE)`, `technical_notes TEXT`, `photo_url TEXT`, `created_at`.
 
 #### `appointments` & `appointment_items` (HU-18..HU-32, HU-35, HU-36, HU-45..HU-47)
+
 - `appointments`: `id (PK)`, `organization_id (FK)`, `branch_id (FK)`, `barber_id (FK)`, `client_id (FK)`, `status`, `modality ('IN_SHOP'|'HOME_SERVICE')`, `is_walk_in BOOLEAN`, `start_at TIMESTAMPTZ`, `end_at TIMESTAMPTZ`, `occupied_range TSTZRANGE NOT NULL`, `home_address`, `home_address_notes`, `home_surcharge_charged NUMERIC(12,2)`, `total_amount NUMERIC(12,2)`, `cancel_token VARCHAR(64) UNIQUE`, `reminder_sent_at TIMESTAMPTZ`, `notes`.
   - **Restricción crítica:** `CONSTRAINT no_overlapping_appointments EXCLUDE USING gist (barber_id WITH =, occupied_range WITH &&) WHERE (status IN ('PENDING', 'CONFIRMED', 'IN_PROGRESS'))`.
   - **Índices compuestos:** `(organization_id, branch_id, start_at)`, `(barber_id, start_at)` para agenda móvil/columnas y `(status, start_at) WHERE reminder_sent_at IS NULL` para cron Pro.
