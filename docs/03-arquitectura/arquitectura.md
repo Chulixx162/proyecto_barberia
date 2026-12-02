@@ -2,7 +2,7 @@
 
 **Versión:** 1.0.0  
 **Stack Principal:** Java 21 (Virtual Threads) + Spring Boot 3.4+ (Hexagonal / DDD Táctico) | PostgreSQL 16 + Flyway + Redis 7 | Next.js 15+ (App Router) + TypeScript  
-**Documentos Relacionados:** [`docs/srs.md`](./srs.md) | [`docs/historias-de-usuario.md`](./historias-de-usuario.md)
+**Documentos Relacionados:** [`srs.md`](../02-srs/srs.md) | [`historias-de-usuario.md`](../01-historias-usuario/historias-de-usuario.md)
 
 ---
 

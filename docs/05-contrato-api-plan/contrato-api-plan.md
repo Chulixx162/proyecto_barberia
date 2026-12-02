@@ -2,7 +2,7 @@
 
 **Versión:** 1.0.0  
 **Estándar:** OpenAPI 3.1 (`springdoc-openapi`) + RFC 7807 (`ProblemDetail`) + `openapi-typescript`  
-**Documentos Relacionados:** [`docs/srs.md`](./srs.md) | [`docs/arquitectura.md`](./arquitectura.md) | [`docs/modelo-datos.md`](./modelo-datos.md)
+**Documentos Relacionados:** [`srs.md`](../02-srs/srs.md) | [`arquitectura.md`](../03-arquitectura/arquitectura.md) | [`modelo-datos.md`](../04-modelo-datos/modelo-datos.md)
 
 ---
 
