@@ -10,9 +10,11 @@
 ## 1. Introducción
 
 ### 1.1 Propósito
+
 Este documento define de forma formal, verificable y trazable los requerimientos funcionales y no funcionales de la plataforma **SaaS B2B Multi-Tenant de Gestión y Reservas para Barberías en Latinoamérica**. Sirve como contrato técnico entre arquitectura, backend (Java 21 + Spring Boot 3.4+), frontend (Next.js 15+ App Router) y QA.
 
 ### 1.2 Alcance del Sistema (V1 MVP vs. V2 Escalado)
+
 El sistema opera bajo una jerarquía multi-tenant **`Organization` → `Branch` → `Staff/Users`**, con planes comerciales por sede (**Básico**, **Pro**, **Multi-Sede**), periodo de prueba automático de **14 días** sin tarjeta y pasarelas locales (**Wompi**, **MercadoPago**, **Nequi**, **PSE**).
 
 | Capacidad / Módulo | V1 (MVP Lanzamiento) | V2 (Escalado y Optimización) |

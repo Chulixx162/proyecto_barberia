@@ -14,6 +14,7 @@
   - `/api/app/**`: JWT Bearer en header (inyectado por BFF Next.js desde cookie `HttpOnly`). Roles: `OWNER`, `BARBER`.
   - `/api/admin/**`: JWT Bearer exclusivo rol `SUPERADMIN`.
 - **Formato de Error Estándar (RFC 7807):**
+
 ```json
 {
   "type": "https://api.barberia.app/errors/slot-already-booked",
@@ -50,6 +51,7 @@
 #### Payloads Representativos (`/api/public/*`)
 
 **`POST /api/public/branches/{branchId}/appointments` (Request):**
+
 ```json
 {
   "clientName": "Andrés Gómez",
@@ -64,7 +66,9 @@
   "startAt": "2026-12-02T15:00:00Z"
 }
 ```
+
 **`201 Created` (Response):**
+
 ```json
 {
   "appointmentId": "uuid-appt-99",
@@ -79,6 +83,7 @@
   "calendarIcsUrl": "/api/public/appointments/by-token/tk_9f8e7d6c5b4a/ics"
 }
 ```
+
 *Errores:* `409 Conflict` (`SLOT_ALREADY_BOOKED` con `nearbySlots[]`), `402 Payment Required` (`DEPOSIT_REQUIRED_NO_SHOW`), `403 Forbidden` (`TENANT_SUSPENDED`).
 
 ---
@@ -86,6 +91,7 @@
 ### 2.2 Zona Autenticada (`/api/app/*`) — `OWNER` y `BARBER`
 
 #### A. Organización, Sedes y Configuración (`identity` + `scheduling`)
+
 | Método | Endpoint | Rol | HUs | Descripción | Códigos HTTP |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `GET`/`POST`/`PATCH` | `/api/app/branches` | `OWNER` | HU-04, HU-17 | Listar, crear y personalizar sedes (logo, Maps, redes) | `200`, `201`, `402`, `422` |
@@ -98,6 +104,7 @@
 | `GET` | `/api/app/audit-logs` | `OWNER` | HU-08 | Consulta bitácora inmutable de acciones críticas | `200`, `403` |
 
 #### B. Operación Diaria, Agenda, Clientes y Retención (`scheduling`)
+
 | Método | Endpoint | Rol | HUs | Descripción | Códigos HTTP |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `GET` | `/api/app/branches/{branchId}/agenda?date=YYYY-MM-DD` | `OWNER` | HU-27 | Agenda diaria en columnas por barbero | `200`, `403` |
@@ -112,6 +119,7 @@
 | `GET` | `/api/app/clients/reactivation?days=30` | `OWNER` | HU-48 | Clientes > 30 días sin visitar con link WhatsApp | `200`, `403` |
 
 #### C. Caja, Vales, Inventario, Liquidación y Suscripción (`finance` + `billing`)
+
 | Método | Endpoint | Rol | HUs | Descripción | Códigos HTTP |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `POST` | `/api/app/appointments/{id}/checkout` | `OWNER`/`BARBER` | HU-36, HU-37 | Cobro mixto + propina + congelamiento comisión | `201`, `409`, `422` |
@@ -126,6 +134,7 @@
 | `POST` | `/api/app/billing/checkout` | `OWNER` | HU-50 | Genera sesión de pago Wompi / MercadoPago | `201`, `422` |
 
 **Payload Representativo `POST /api/app/appointments/{id}/checkout`:**
+
 ```json
 {
   "tipAmount": 5000.00,
@@ -154,6 +163,7 @@
 ## 3. Plan de Ejecución y Backlog de Issues por Sprints (Equipo de 3)
 
 División estricta para evitar conflictos de merge:
+
 - **Dev 1 (Backend `identity` + `scheduling`):** Autenticación, Multi-tenancy, Catálogo, Disponibilidad, Concurrencia `btree_gist`, Agenda, Walk-in, Pasaporte de estilo y Notificaciones.
 - **Dev 2 (Backend `finance` + `billing`):** Caja, Pagos mixtos, Propinas, Comisiones congeladas, Vales, Inventario, Gastos, Liquidaciones, Cierre de caja, Suscripciones, Webhooks y SuperAdmin.
 - **Dev 3 (Frontend Next.js 15 + BFF):** `app/(public)/[slug]`, BFF cookies HttpOnly, Panel `/app/*`, Sala TV `/tv/[slug]`, Panel `/admin/*` y `openapi-typescript`.
