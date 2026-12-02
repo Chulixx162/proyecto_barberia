@@ -3,7 +3,7 @@
 **Estándar de Referencia:** IEEE Std 830-1998  
 **Versión:** 1.0.0  
 **Estado:** Aprobado para Diseño e Implementación  
-**Fuente de Verdad Funcional:** [`docs/historias-de-usuario.md`](./historias-de-usuario.md) (`HU-01` a `HU-54`)
+**Fuente de Verdad Funcional:** [`historias-de-usuario.md`](../01-historias-usuario/historias-de-usuario.md) (`HU-01` a `HU-54`)
 
 ---
 

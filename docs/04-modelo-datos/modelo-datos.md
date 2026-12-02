@@ -2,7 +2,7 @@
 
 **Versión:** 1.0.0  
 **Motor:** PostgreSQL 16+ (UTC estricto con `TIMESTAMPTZ`, extensión `btree_gist`, migraciones con **Flyway**)  
-**Documentos Relacionados:** [`docs/srs.md`](./srs.md) | [`docs/arquitectura.md`](./arquitectura.md)
+**Documentos Relacionados:** [`srs.md`](../02-srs/srs.md) | [`arquitectura.md`](../03-arquitectura/arquitectura.md)
 
 ---
 
